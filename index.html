@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>HWT Test Sayfası</title>
+<meta name="claude:search" content="HWT dosyası yüklenen soru-cevap test uygulaması. Sorular renkli sayfalar halinde gösterilir, cevaplar işaretlenince doğru ya da yanlış yazar. Geçmiş testler, yüzdeler, sıfırla ve sil düğmeleri, tam ekran ve kalemle çizim özelliği vardır. Quiz ve çalışma defteri gibi çalışır.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f1ff;--card:#ffffff;--tx:#25223a;--mut:#6b6785;--ac:#6c4cf1;--ok:#1fa35c;--bad:#e0443e;--bd:#ddd8f5;--pg:hsl(var(--h,260),85%,91%);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#17152a;--card:#232040;--tx:#eeecff;--mut:#a5a0c8;--bd:#3a3566;--pg:hsl(var(--h,260),35%,20%)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#17152a;--card:#232040;--tx:#eeecff;--mut:#a5a0c8;--bd:#3a3566;--pg:hsl(var(--h,260),35%,20%)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;transition:background .3s}
+body.testing{background:var(--pg)}
+header{display:flex;align-items:center;gap:8px;padding:12px 16px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--bd)}
+header h1{font-size:18px;margin:0;flex:1}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:8px 14px}
+button:hover{border-color:var(--ac)}
+.pri{background:var(--ac);color:#fff;border-color:var(--ac)}
+.dng{color:var(--bad)}
+.wrap{max-width:820px;margin:0 auto;padding:16px}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;margin-bottom:14px}
+textarea{width:100%;min-height:130px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);padding:10px;font:inherit;resize:vertical}
+input[type=text]{width:100%;padding:10px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.drop{border:2px dashed var(--ac);border-radius:14px;padding:16px;text-align:center;color:var(--mut)}
+.drop.on{background:var(--bg)}
+.t{display:flex;flex-direction:column;gap:8px}
+.t h3{margin:0;font-size:16px}
+.bar{height:10px;border-radius:8px;background:var(--bd);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#6c4cf1,#c04cf1);border-radius:8px}
+.st{font-size:13px;color:var(--mut)}
+.st b.g{color:var(--ok)}.st b.r{color:var(--bad)}
+.page{position:relative;background:var(--pg);border-radius:22px;padding:18px;min-height:62vh;overflow:hidden}
+.qn{font-size:13px;color:var(--mut);margin-bottom:6px}
+.q{font-size:20px;line-height:1.45;font-weight:600;margin:0 0 16px;white-space:pre-wrap}
+.opt{display:flex;gap:10px;width:100%;text-align:left;margin-bottom:10px;padding:12px 14px;background:var(--card);border-radius:14px;font-size:16px}
+.opt .l{font-weight:700;color:var(--ac)}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:#fff}.opt.ok .l{color:#fff}
+.opt.bad{background:var(--bad);border-color:var(--bad);color:#fff}.opt.bad .l{color:#fff}
+.opt:disabled{cursor:default;opacity:1}
+.res{margin-top:10px;padding:10px 14px;border-radius:12px;font-weight:700;background:var(--card)}
+.res.ok{color:var(--ok)}.res.bad{color:var(--bad)}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;pointer-events:none;z-index:2}
+canvas.on{pointer-events:auto;cursor:crosshair}
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tools button.act{background:var(--ac);color:#fff;border-color:var(--ac)}
+.tools input[type=color]{width:38px;height:36px;border:1px solid var(--bd);border-radius:10px;padding:2px;background:var(--card)}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.dots button{width:34px;height:34px;padding:0;border-radius:50%;font-size:13px}
+.dots .ok{background:var(--ok);color:#fff;border-color:var(--ok)}.dots .bad{background:var(--bad);color:#fff;border-color:var(--bad)}.dots .cur{outline:3px solid var(--ac)}
+.nav{display:flex;justify-content:space-between;gap:8px;margin-top:12px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:20;display:none;max-width:90vw}
+.hide{display:none!important}
+details summary{cursor:pointer;color:var(--mut);font-size:14px}
+pre{background:var(--bg);padding:10px;border-radius:10px;overflow-x:auto;font-size:13px}
+.fig{background:#fff;border-radius:14px;padding:10px;margin:0 0 16px;border:1px solid var(--bd);text-align:center}
+.fig svg{max-width:100%}
+.hero{margin:4px 0 14px}.hero h2{margin:0;font-size:28px}
+.box.t{border-radius:22px;box-shadow:0 6px 20px rgba(108,76,241,.12);border-left:6px solid var(--ac);transition:transform .15s}
+.box.t:hover{transform:translateY(-2px)}
+#fab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;padding:0;font-size:34px;line-height:1;background:linear-gradient(135deg,#6c4cf1,#c04cf1);color:#fff;border:0;box-shadow:0 8px 24px rgba(108,76,241,.5);z-index:10;transition:transform .15s}
+#fab:hover{transform:scale(1.08) rotate(90deg)}
+.ov{position:fixed;inset:0;background:rgba(20,15,50,.55);z-index:15;display:none;align-items:flex-end;justify-content:center}
+.ov.show{display:flex}
+.sheet{position:relative;background:var(--card);width:100%;max-width:620px;max-height:90vh;overflow:auto;border-radius:26px 26px 0 0;padding:26px 18px calc(18px + env(safe-area-inset-bottom,0px));animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.xs{position:absolute;right:12px;top:12px;padding:4px 10px;border-radius:50%}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:26px}}
+.page{box-shadow:0 10px 30px rgba(0,0,0,.14)}
+.wrap.full{max-width:none;padding:0}
+.zb{position:sticky;top:calc(57px + env(safe-area-inset-top,0px));z-index:4;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px;background:var(--card);border-bottom:1px solid var(--bd)}
+.zb button{padding:6px 14px;font-weight:700}
+.zv{min-width:52px;text-align:center;font-weight:700}
+body.sheetmode{background:#e4e0f3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.sheetmode{background:#0e0c1f}}
+:root[data-theme="dark"] body.sheetmode{background:#0e0c1f}
+.desk{--z:1;padding:18px 8px 40px;overflow-x:auto}
+.paper{font-size:calc(16px*var(--z));width:30em;min-height:42em;margin:0 auto 1.6rem;background:hsl(var(--ph),90%,97%);color:#25223a;border-radius:.5em;border-top:.55em solid hsl(var(--ph),70%,60%);box-shadow:0 .3em 1.4em rgba(0,0,0,.25);padding:1.2em 1.8em 3em;position:relative}
+.ph{display:flex;justify-content:space-between;font-size:.75em;color:hsl(var(--ph),30%,38%);border-bottom:1px dashed hsl(var(--ph),30%,70%);padding-bottom:.5em;margin-bottom:1.1em}
+.pf{position:absolute;bottom:.9em;left:0;right:0;text-align:center;font-size:.8em;color:hsl(var(--ph),30%,45%)}
+.qb{margin:0 0 1.3em;padding-bottom:1em;border-bottom:1px dotted hsl(var(--ph),30%,75%)}
+.qh{display:flex;gap:.6em;align-items:flex-start;margin-bottom:.6em}
+.num{flex:none;width:1.8em;height:1.8em;border-radius:50%;display:grid;place-items:center;background:hsl(var(--ph),65%,52%);color:#fff;font-size:.85em;font-weight:700}
+.qt{flex:1;margin:0;font-weight:600;line-height:1.45;white-space:pre-wrap}
+.paper button.mag{flex:none;padding:.1em .45em;border-radius:.6em;background:#fff;border:1px solid hsl(var(--ph),40%,80%)}
+.paper .so{display:flex;gap:.6em;width:100%;text-align:left;margin:.35em 0;padding:.5em .8em;border-radius:.8em;background:#fff;color:#25223a;border:1px solid hsl(var(--ph),40%,82%)}
+.paper .so .l{color:hsl(var(--ph),65%,45%)}
+.paper .so.ok{background:#1fa35c;color:#fff;border-color:#1fa35c}.paper .so.bad{background:#e0443e;color:#fff;border-color:#e0443e}
+.paper .so.ok .l,.paper .so.bad .l{color:#fff}
+.paper .so:disabled{opacity:1;cursor:default}
+.sti{display:flex;gap:.5em}
+.paper input.stin{flex:1;padding:.5em .7em;border-radius:.8em;border:1px solid hsl(var(--ph),40%,80%);background:#fff;color:#25223a;font:inherit}
+.paper .sc{padding:.4em .9em;border-radius:.8em}
+.sr{margin-top:.5em;font-weight:700;font-size:.95em}.sr.ok{color:#1fa35c}.sr.bad{color:#e0443e}
+.paper .fig{margin:.6em 0}
+.fin{text-align:center;padding:4px 0 24px}
+#cloud{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:10;padding:3px 9px;font-size:12px;border-radius:16px;opacity:.5;background:var(--card)}
+#cloud:hover,#cloud:focus{opacity:1}
+#lock{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:linear-gradient(135deg,#4b2fd0,#a43ad6);padding:20px}
+body.locked #lock{display:flex}
+body.locked header,body.locked #app,body.locked #gov{display:none}
+.lk{background:var(--card);color:var(--tx);border-radius:24px;padding:26px 22px;width:100%;max-width:360px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.lk h2{margin:6px 0 4px}
+.lk input{text-align:center}
+#lerr{color:var(--bad);min-height:20px;font-size:14px;margin-top:8px}
+#loff{position:absolute;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));font-size:12px;padding:3px 10px;border-radius:16px;opacity:.75;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55)}
+input[type=password]{width:100%;padding:10px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
+</style>
+</head>
+<body class="locked">
+<div id="lock"><div class="lk"><div style="font-size:42px">🔒</div><h2>HWT Test Sayfası</h2><div class="st">Devam etmek için şifreni gir</div><input type="password" id="lpw" placeholder="Şifre" autocomplete="off" style="margin-top:14px"><div class="row" style="justify-content:center"><button class="pri" id="lgo">🔓 Kilidi aç</button></div><div id="lerr"></div></div><button id="loff">Şifresiz, çevrimdışı kullan</button></div>
+<header>
+  <button id="home" class="hide">← Liste</button>
+  <h1 id="ttl">📚 HWT Test Sayfası</h1>
+  <button id="cloud" title="GitHub ile kaydet">☁️</button>
+  <button id="fs" title="Tam ekran">⛶ Tam ekran</button>
+</header>
+<div class="wrap" id="app"></div>
+<div id="gov" class="ov"><div class="sheet"><button id="gx" class="xs">✕</button><h3 style="margin-top:0">☁️ GitHub ile kaydet</h3><div class="st">Testlerin, işaretlerin ve çizimlerin GitHub’da gizli bir Gist’e kaydedilir. Token bu dosyada AES-256 ile şifreli durur, şifreni girince sadece sayfa açıkken hafızada kalır.</div><div id="gform" style="margin-top:12px"><input type="password" id="gtok" placeholder="Şifreni gir" autocomplete="off"><div class="row"><button class="pri" id="gcon">🔓 Kilidi aç ve kaydet</button></div><details style="margin-top:10px"><summary>Bu nasıl çalışır?</summary><div class="st">Token şifreyle kilitli saklanır. Şifreyi girince sadece sayfa açıkken hafızada durur; sayfayı kapatınca ya da “Kilitle”ye basınca yine şifreli kalır. Token hiçbir yere düz metin olarak kaydedilmez.</div></details></div><div id="gon" class="hide" style="margin-top:12px"><div class="st" id="ghmsg"></div><div class="row"><button class="pri" id="gnow">Şimdi eşitle</button><button class="dng" id="gdis">🔒 Kilitle</button></div><label class="st" style="display:block;margin-top:10px"><input type="checkbox" id="gauto"> Her değişiklikte otomatik kaydet</label></div></div></div>
+<div id="toast"></div>
+
+<script>
+var KEY='hwt_tests_v1', tests=[], cur=null, qi=0, pen={on:false,color:'#e0443e',size:4,erase:false}, armed={};
+function load(){try{tests=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){tests=[]}}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(tests));return true}catch(e){toast('Kayıt yapılamadı, depolama dolu olabilir.');return false}}
+function save(){if(cur)cur.mod=Date.now();var r=store();if(r)ghQueue();return r}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.i);toast.i=setTimeout(function(){t.style.display='none'},2800)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function norm(s){return String(s).trim().toLocaleLowerCase('tr').replace(/\s+/g,' ')}
+
+/* ---- .hwt ayrıştırıcı: JSON ya da düz metin ---- */
+function parseHWT(text,fname){
+  text=text.replace(/^\uFEFF/,'').trim();
+  var title=(fname||'Test').replace(/\.[^.]+$/,''), qs=[];
+  if(text[0]==='{'||text[0]==='['){
+    try{
+      var j=JSON.parse(text), arr=Array.isArray(j)?j:(j.questions||j.sorular||[]);
+      if(j.title||j.baslik||j.başlık)title=j.title||j.baslik||j.başlık;
+      arr.forEach(function(o){
+        var q=o.q||o.soru||o.question, opts=o.options||o.secenekler||o.seçenekler||o.choices||[], a=o.answer!==undefined?o.answer:(o.cevap!==undefined?o.cevap:o.a);
+        if(q&&a!==undefined)qs.push(mk(q,opts.map(String),a,o.svg||o.sekil||o['şekil']||o.grafik));
+      });
+      if(qs.length)return{title:title,qs:qs};
+    }catch(e){}
+  }
+  var lines=text.split(/\r?\n/), c=null, svgBuf=null;
+  function push(){if(c&&c.q&&c.a!==undefined)qs.push(mk(c.q.trim(),c.o,c.a,c.svg));c=null}
+  lines.forEach(function(raw){
+    var l=raw.trim(), m;
+    if(svgBuf!==null){svgBuf+='\n'+raw;if(/<\/svg>/i.test(raw)){c.svg=svgBuf;svgBuf=null}return}
+    if(c&&(m=l.match(/^(?:(?:svg|şekil|sekil|grafik|çizim|cizim|vektör|vektor)\s*[:=]\s*)?(<svg[\s\S]*)$/i))){
+      if(/<\/svg>/i.test(m[1]))c.svg=m[1];else svgBuf=m[1];return}
+    if(!l)return;
+    if((m=l.match(/^(başlık|baslik|title|ad)\s*[:=]\s*(.+)$/i))&&!c){title=m[2];return}
+    if((m=l.match(/^(?:soru\s*\d*\s*[:.)\-]|\d+\s*[.)])\s*(.*)$/i))){push();c={q:m[1],o:[],a:undefined};return}
+    if(!c)return;
+    if((m=l.match(/^(cevap|doğru|dogru|answer|yanıt)\s*[:=\-]\s*(.+)$/i))){c.a=m[2].trim();return}
+    if((m=l.match(/^\(?([A-Ha-h])[).]\s*(.+)$/))&&c.a===undefined){c.o.push(m[2].trim());return}
+    if(!c.o.length&&c.a===undefined)c.q+='\n'+l;
+  });
+  push();
+  return{title:title,qs:qs};
+}
+function cleanSVG(s){
+  try{
+    s=String(s).replace(/<svg(?![^>]*xmlns=)/i,'<svg xmlns="http://www.w3.org/2000/svg"');
+    var d=new DOMParser().parseFromString(s,'image/svg+xml'),r=d.documentElement;
+    if(!r||r.nodeName.toLowerCase()!=='svg'||d.getElementsByTagName('parsererror').length)return '';
+    r.querySelectorAll('script,foreignObject,iframe,object,embed').forEach(function(n){n.remove()});
+    [r].concat([].slice.call(r.querySelectorAll('*'))).forEach(function(n){
+      [].slice.call(n.attributes).forEach(function(a){
+        var nm=a.name.toLowerCase(),v=a.value.trim();
+        if(nm.indexOf('on')===0||((nm==='href'||nm==='xlink:href')&&!/^#/.test(v)&&!/^data:image\//i.test(v)))n.removeAttribute(a.name);
+      });
+    });
+    var w=parseFloat(r.getAttribute('width')),h=parseFloat(r.getAttribute('height'));
+    if(!r.getAttribute('viewBox')&&w&&h)r.setAttribute('viewBox','0 0 '+w+' '+h);
+    r.removeAttribute('width');r.removeAttribute('height');
+    r.setAttribute('style','width:100%;height:auto;max-height:50vh');
+    return new XMLSerializer().serializeToString(r);
+  }catch(e){return ''}
+}
+function mk(q,opts,a,svg){
+  var o={q:String(q),o:opts||[]};
+  if(svg)o.svg=String(svg);
+  if(o.o.length){
+    var s=String(a).trim(), idx=-1, m=s.match(/^\(?([A-Ha-h])\)?[).]?$/);
+    if(m)idx=m[1].toUpperCase().charCodeAt(0)-65;
+    else if(/^\d+$/.test(s))idx=parseInt(s,10)-1;
+    else idx=o.o.findIndex(function(x){return norm(x)===norm(s)});
+    o.a=idx>=0&&idx<o.o.length?idx:0;
+  }else o.a=String(a);
+  return o;
+}
+
+/* ---- ana liste ---- */
+function stats(t){
+  var n=t.qs.length, ans=0, ok=0;
+  t.qs.forEach(function(q,i){var r=t.ans[i];if(r){ans++;if(r.ok)ok++}});
+  return{n:n,ans:ans,ok:ok,bad:ans-ok,pct:n?Math.round(ans/n*100):0,succ:ans?Math.round(ok/ans*100):0};
+}
+function showList(){
+  cur=null;mode='list';document.body.classList.remove('testing','sheetmode');document.getElementById('app').classList.remove('full');document.getElementById('home').textContent='← Liste';
+  document.getElementById('home').classList.add('hide');
+  document.getElementById('ttl').textContent='📚 HWT Test Sayfası';
+  var addH='<div class="box" style="margin:0;border:0;padding:0"><h3 style="margin-top:0">Yeni test ekle</h3>'+
+  '<div class="drop" id="drop">.hwt dosyasını buraya sürükle ya da<br><br><button class="pri" id="pick">Dosya seç</button><input type="file" id="file" accept=".hwt,.txt,.json,text/plain" class="hide"></div>'+
+  '<div class="row"><b style="font-size:14px">veya içeriği yapıştır:</b></div>'+
+  '<textarea id="paste" placeholder="Soru: Türkiye’nin başkenti neresidir?&#10;A) İstanbul&#10;B) Ankara&#10;C) İzmir&#10;Cevap: B"></textarea>'+
+  '<div class="row"><button class="pri" id="add">Testi ekle</button></div>'+
+  '<details style="margin-top:10px"><summary>Dosya biçimi nasıl olmalı?</summary><pre>Başlık: Genel Kültür\n\nSoru: Türkiye’nin başkenti?\nA) İstanbul\nB) Ankara\nC) İzmir\nCevap: B\n\nSoru: 2 + 2 kaç eder?\nCevap: 4\n\nSoru: Grafikte kaç çubuk var?\nŞekil: &lt;svg viewBox=&quot;0 0 60 30&quot;&gt;&lt;rect x=&quot;5&quot; y=&quot;10&quot; width=&quot;10&quot; height=&quot;20&quot;/&gt;&lt;rect x=&quot;25&quot; y=&quot;5&quot; width=&quot;10&quot; height=&quot;25&quot;/&gt;&lt;/svg&gt;\nA) 1\nB) 2\nCevap: B</pre><div class="st">Şıksız sorularda cevabı yazarak çözersin. Grafik, şekil için “Şekil:” satırına &lt;svg&gt; kodu yaz, birden çok satır olabilir. JSON’da “svg” alanı kullanılır.</div></details></div>';
+  var h='<div class="hero"><h2>Testlerim</h2><div class="st">'+tests.length+' test</div></div>';
+  if(!tests.length)h+='<div class="box st">Henüz test yok. Sağ alttaki + düğmesiyle bir .hwt ekle.</div>';
+  tests.forEach(function(t){
+    var s=stats(t);
+    h+='<div class="box t"><h3>'+esc(t.name)+'</h3><div class="st">'+new Date(t.date).toLocaleString('tr-TR')+' · '+s.n+' soru</div>'+
+    '<div class="bar"><i style="width:'+s.pct+'%"></i></div>'+
+    '<div class="st">Yapılan: <b>%'+s.pct+'</b> ('+s.ans+'/'+s.n+') · <b class="g">Doğru: '+s.ok+'</b> · <b class="r">Yanlış: '+s.bad+'</b>'+(s.ans?' · Başarı: %'+s.succ:'')+'</div>'+
+    '<div class="row" style="margin:0"><button class="pri" data-o="'+t.id+'">'+(s.ans?'Devam et':'Başla')+'</button><button data-r="'+t.id+'">↺ Sıfırla</button><button class="dng" data-d="'+t.id+'">🗑 Sil</button></div></div>';
+  });
+  var a=document.getElementById('app');a.innerHTML=h+'<button id="fab" aria-label="Test ekle">+</button><div id="ov" class="ov"><div class="sheet"><button id="xs" class="xs">✕</button>'+addH+'</div></div>';
+  var ov=document.getElementById('ov');
+  document.getElementById('fab').onclick=function(){ov.classList.add('show')};
+  document.getElementById('xs').onclick=function(){ov.classList.remove('show')};
+  ov.onclick=function(e){if(e.target===ov)ov.classList.remove('show')};
+  var f=document.getElementById('file'),d=document.getElementById('drop');
+  document.getElementById('pick').onclick=function(){f.click()};
+  f.onchange=function(){readFile(f.files[0])};
+  d.ondragover=function(e){e.preventDefault();d.classList.add('on')};
+  d.ondragleave=function(){d.classList.remove('on')};
+  d.ondrop=function(e){e.preventDefault();d.classList.remove('on');readFile(e.dataTransfer.files[0])};
+  document.getElementById('add').onclick=function(){addTest(document.getElementById('paste').value,'Yapıştırılan test')};
+  a.querySelectorAll('[data-o]').forEach(function(b){b.onclick=function(){openTest(b.dataset.o)}});
+  a.querySelectorAll('[data-r]').forEach(function(b){b.onclick=function(){
+    if(!confirmTap('r'+b.dataset.r,b,'Emin misin?'))return;
+    var t=find(b.dataset.r);t.ans={};t.draw={};t.mod=Date.now();save();showList();toast('Test sıfırlandı')}});
+  a.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){
+    if(!confirmTap('d'+b.dataset.d,b,'Silinsin mi?'))return;
+    tests=tests.filter(function(t){return t.id!==b.dataset.d});gh.del=(gh.del||[]).concat(b.dataset.d);ghSave();save();showList();toast('Test silindi')}});
+}
+function confirmTap(k,btn,txt){
+  if(armed[k]){clearTimeout(armed[k]);delete armed[k];return true}
+  var old=btn.textContent;btn.textContent=txt;
+  armed[k]=setTimeout(function(){delete armed[k];btn.textContent=old},3000);return false;
+}
+function find(id){return tests.filter(function(t){return t.id===id})[0]}
+function readFile(file){
+  if(!file)return;
+  var r=new FileReader();r.onload=function(){addTest(r.result,file.name)};r.readAsText(file);
+}
+function addTest(text,name){
+  var p=parseHWT(text||'',name);
+  if(!p.qs.length){toast('Soru bulunamadı. Biçimi kontrol et.');return}
+  tests.unshift({id:'t'+Date.now(),name:p.title,date:Date.now(),mod:Date.now(),qs:p.qs,ans:{},draw:{}});
+  if(save()){toast(p.qs.length+' soru eklendi');showList()}else tests.shift();
+}
+
+/* ---- test ekranı ---- */
+function openTest(id){cur=find(id);qi=0;
+  var first=cur.qs.findIndex(function(q,i){return !cur.ans[i]});if(first>0)qi=first;
+  mode='sheet';renderSheets(false,first>0?first:undefined)}
+function renderQ(){
+  var t=cur,q=t.qs[qi],r=t.ans[qi],n=t.qs.length;
+  document.body.classList.add('testing');document.body.classList.remove('sheetmode');document.getElementById('app').classList.remove('full');document.getElementById('home').textContent='← Sayfalar';mode='focus';
+  document.getElementById('home').classList.remove('hide');
+  document.getElementById('ttl').textContent=t.name;
+  document.documentElement.style.setProperty('--h',(qi*47+240)%360);
+  var h='<div class="dots">';
+  for(var i=0;i<n;i++){var a=t.ans[i];h+='<button data-i="'+i+'" class="'+(a?(a.ok?'ok':'bad'):'')+(i===qi?' cur':'')+'">'+(i+1)+'</button>'}
+  h+='</div><div class="tools">'+
+    '<button id="penb" class="'+(pen.on&&!pen.erase?'act':'')+'">✏️ Kalem</button>'+
+    '<button id="erab" class="'+(pen.on&&pen.erase?'act':'')+'">🧽 Silgi</button>'+
+    '<input type="color" id="pc" value="'+pen.color+'" title="Renk">'+
+    '<input type="range" id="ps" min="1" max="20" value="'+pen.size+'" style="width:90px">'+
+    '<button id="pclr">Çizimi temizle</button></div>';
+  h+='<div class="page" id="page"><div class="qn">Soru '+(qi+1)+' / '+n+'</div><p class="q">'+esc(q.q)+'</p>'+(q.svg?(function(){var sv=cleanSVG(q.svg);return sv?'<div class="fig">'+sv+'</div>':''})():'');
+  if(q.o.length){
+    q.o.forEach(function(o,k){
+      var c='';if(r){if(k===q.a)c='ok';else if(k===r.v)c='bad'}
+      h+='<button class="opt '+c+'" data-k="'+k+'"'+(r?' disabled':'')+'><span class="l">'+String.fromCharCode(65+k)+')</span><span>'+esc(o)+'</span></button>';
+    });
+  }else{
+    h+='<input type="text" id="txt" placeholder="Cevabını yaz..." value="'+(r?esc(r.v):'')+'"'+(r?' disabled':'')+'>'+(r?'':'<div class="row"><button class="pri" id="chk">Kontrol et</button></div>');
+  }
+  if(r){
+    var cor=q.o.length?String.fromCharCode(65+q.a)+') '+q.o[q.a]:q.a;
+    h+='<div class="res '+(r.ok?'ok':'bad')+'">'+(r.ok?'✅ Doğru!':'❌ Yanlış. Doğru cevap: '+esc(cor))+'</div>';
+  }
+  h+='<canvas id="cv" class="'+(pen.on?'on':'')+'"></canvas></div>'+
+    '<div class="nav"><button id="prev"'+(qi?'':' disabled')+'>← Önceki</button>'+
+    (qi<n-1?'<button class="pri" id="next">Sonraki →</button>':'<button class="pri" id="fin">Bitir</button>')+'</div>';
+  document.getElementById('app').innerHTML=h;
+  var A=document.getElementById('app');
+  A.querySelectorAll('.dots button').forEach(function(b){b.onclick=function(){qi=+b.dataset.i;renderQ()}});
+  A.querySelectorAll('.opt').forEach(function(b){b.onclick=function(){answer(+b.dataset.k)}});
+  var chk=document.getElementById('chk');if(chk)chk.onclick=function(){answer(document.getElementById('txt').value)};
+  var tx=document.getElementById('txt');if(tx)tx.onkeydown=function(e){if(e.key==='Enter'&&!tx.disabled)answer(tx.value)};
+  document.getElementById('prev').onclick=function(){qi--;renderQ()};
+  var nx=document.getElementById('next');if(nx)nx.onclick=function(){qi++;renderQ()};
+  var fn=document.getElementById('fin');if(fn)fn.onclick=summary;
+  document.getElementById('penb').onclick=function(){var was=document.getElementById('penb').classList.contains('act');pen.erase=false;pen.on=!was;setPen()};
+  document.getElementById('erab').onclick=function(){var was=document.getElementById('erab').classList.contains('act');pen.erase=true;pen.on=!was;setPen()};
+  document.getElementById('pc').oninput=function(e){pen.color=e.target.value;pen.erase=false;pen.on=true;setPen()};
+  document.getElementById('ps').oninput=function(e){pen.size=+e.target.value};
+  document.getElementById('pclr').onclick=function(){var c=document.getElementById('cv');c.getContext('2d').clearRect(0,0,c.width,c.height);delete cur.draw[qi];save()};
+  setupCanvas();
+}
+function setPen(){
+  document.getElementById('cv').classList.toggle('on',pen.on);
+  document.getElementById('penb').classList.toggle('act',pen.on&&!pen.erase);
+  document.getElementById('erab').classList.toggle('act',pen.on&&pen.erase);
+}
+function answer(v){
+  var q=cur.qs[qi],ok;
+  if(cur.ans[qi])return;
+  if(q.o.length)ok=(v===q.a);
+  else{v=String(v).trim();if(!v){toast('Önce bir cevap yaz');return}ok=norm(v)===norm(q.a)}
+  cur.ans[qi]={v:v,ok:ok};save();
+  var c=document.getElementById('cv');if(c)persistDraw();
+  rerender();
+}
+function summary(){
+  var s=stats(cur);mode='summary';document.getElementById('app').classList.remove('full');document.body.classList.remove('sheetmode');document.body.classList.add('testing');
+  document.getElementById('app').innerHTML='<div class="page" style="text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px"><div style="font-size:54px">'+(s.succ>=70?'🎉':'💪')+'</div><h2 style="margin:0">Test özeti</h2><div>Yapılan: <b>%'+s.pct+'</b> ('+s.ans+'/'+s.n+')</div><div style="color:var(--ok)"><b>Doğru: '+s.ok+'</b></div><div style="color:var(--bad)"><b>Yanlış: '+s.bad+'</b></div><div>Başarı: <b>%'+s.succ+'</b></div><div class="row"><button class="pri" id="bk">Listeye dön</button></div></div>';
+  document.getElementById('bk').onclick=showList;
+}
+
+/* ---- sayfa (kâğıt) görünümü ---- */
+var zoom=1,fitv=1,mode='list';
+function fitZoom(){return Math.max(.6,Math.min(1.4,(Math.min(window.innerWidth,1000)-24)/480))}
+function rerender(){if(mode==='focus')renderQ();else renderSheets(true)}
+function qBlock(i){
+  var t=cur,q=t.qs[i],r=t.ans[i],h='';
+  h+=`<div class='qb' id='q${i}'><div class='qh'><span class='num'>${i+1}</span><p class='qt'>${esc(q.q)}</p><button class='mag' data-z='${i}' title='Bu soruyu büyüt'>🔍</button></div>`;
+  if(q.svg){var sv=cleanSVG(q.svg);if(sv)h+=`<div class='fig'>${sv}</div>`}
+  if(q.o.length){
+    q.o.forEach(function(o,k){
+      var c='';if(r){if(k===q.a)c=' ok';else if(k===r.v)c=' bad'}
+      h+=`<button class='so${c}' data-i='${i}' data-k='${k}'${r?' disabled':''}><b class='l'>${String.fromCharCode(65+k)})</b><span>${esc(o)}</span></button>`;
+    });
+  }else{
+    h+=`<div class='sti'><input type='text' class='stin' data-i='${i}' placeholder='Cevabını yaz...'${r?' disabled':''}>${r?'':`<button class='sc pri' data-i='${i}'>Kontrol</button>`}</div>`;
+  }
+  if(r){var cor=q.o.length?String.fromCharCode(65+q.a)+') '+q.o[q.a]:q.a;
+    h+=`<div class='sr ${r.ok?'ok':'bad'}'>${r.ok?'✅ Doğru!':'❌ Yanlış. Doğru cevap: '+esc(cor)}</div>`}
+  if(t.draw[i])h+=`<div class='sr' style='color:#6b6785'>✏️ Bu soruda çizimin var</div>`;
+  return h+'</div>';
+}
+function renderSheets(keep,go){
+  var t=cur,n=t.qs.length,per=3,pages=Math.ceil(n/per),y=window.scrollY,s=stats(t);
+  mode='sheet';fitv=fitZoom();
+  var b=document.body;b.classList.remove('testing');b.classList.add('sheetmode');
+  var hm=document.getElementById('home');hm.classList.remove('hide');hm.textContent='← Liste';
+  document.getElementById('ttl').textContent=t.name;
+  var A=document.getElementById('app');A.classList.add('full');
+  var h=`<div class='zb'><button id='zo' title='Uzaklaştır'>−</button><span id='zv' class='zv'></span><button id='zi' title='Yakınlaştır'>+</button><button id='zf'>Sığdır</button><span class='st'>Yapılan %${s.pct} · ✅ ${s.ok} · ❌ ${s.bad}</span></div><div class='desk' id='desk'>`;
+  for(var p=0;p<pages;p++){
+    h+=`<div class='paper' style='--ph:${(p*47+250)%360}'><div class='ph'><span>${esc(t.name)}</span><span>Sayfa ${p+1} / ${pages}</span></div>`;
+    for(var i=p*per;i<Math.min(n,p*per+per);i++)h+=qBlock(i);
+    h+=`<div class='pf'>${p+1}</div></div>`;
+  }
+  h+=`<div class='fin'><button class='pri' id='sfin'>Bitir ve özeti gör</button></div></div>`;
+  A.innerHTML=h;
+  var desk=document.getElementById('desk');
+  function setZ(z){zoom=Math.max(fitv*.5,Math.min(fitv*2.4,z));desk.style.setProperty('--z',zoom);document.getElementById('zv').textContent=Math.round(zoom/fitv*100)+'%'}
+  if(!keep)zoom=fitv;
+  setZ(zoom);
+  document.getElementById('zo').onclick=function(){setZ(zoom/1.15)};
+  document.getElementById('zi').onclick=function(){setZ(zoom*1.15)};
+  document.getElementById('zf').onclick=function(){setZ(fitv)};
+  A.querySelectorAll('.stin').forEach(function(el){var r=t.ans[el.dataset.i];if(r)el.value=r.v;el.onkeydown=function(e){if(e.key==='Enter'&&!el.disabled){qi=+el.dataset.i;answer(el.value)}}});
+  A.querySelectorAll('.so').forEach(function(b){b.onclick=function(){qi=+b.dataset.i;answer(+b.dataset.k)}});
+  A.querySelectorAll('.sc').forEach(function(b){b.onclick=function(){qi=+b.dataset.i;answer(A.querySelector('.stin[data-i="'+qi+'"]').value)}});
+  A.querySelectorAll('.mag').forEach(function(b){b.onclick=function(){qi=+b.dataset.z;window.scrollTo(0,0);renderQ()}});
+  document.getElementById('sfin').onclick=summary;
+  if(go!==undefined){var el=document.getElementById('q'+go);if(el)el.scrollIntoView({block:'center'})}else if(keep)window.scrollTo(0,y);
+}
+
+/* ---- çizim ---- */
+var drawing=false,last=null;
+function setupCanvas(){
+  var c=document.getElementById('cv'),p=document.getElementById('page');
+  c.width=p.clientWidth;c.height=p.clientHeight;
+  var d=cur.draw[qi];
+  if(d){var im=new Image();im.onload=function(){c.getContext('2d').drawImage(im,0,0,c.width,c.height)};im.src=d}
+  var x=c.getContext('2d');x.lineCap='round';x.lineJoin='round';
+  function pt(e){var b=c.getBoundingClientRect();return{x:(e.clientX-b.left)*c.width/b.width,y:(e.clientY-b.top)*c.height/b.height}}
+  c.onpointerdown=function(e){if(!pen.on)return;drawing=true;last=pt(e);c.setPointerCapture(e.pointerId);dot(x,last)};
+  c.onpointermove=function(e){if(!drawing)return;var n=pt(e);stroke(x,last,n);last=n};
+  function end(){if(drawing){drawing=false;persistDraw()}}
+  c.onpointerup=end;c.onpointercancel=end;
+}
+function style(x){
+  x.globalCompositeOperation=pen.erase?'destination-out':'source-over';
+  x.strokeStyle=x.fillStyle=pen.color;x.lineWidth=pen.erase?pen.size*3:pen.size;
+}
+function dot(x,p){style(x);x.beginPath();x.arc(p.x,p.y,x.lineWidth/2,0,7);x.fill()}
+function stroke(x,a,b){style(x);x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}
+function persistDraw(){
+  var c=document.getElementById('cv');if(!c||!cur)return;
+  var blank=!c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(function(v){return v});
+  if(blank)delete cur.draw[qi];else cur.draw[qi]=c.toDataURL('image/png');
+  save();
+}
+
+/* ---- GitHub (Gist) ile kaydetme ---- */
+var GHK='hwt_gh_v1',GHF='hwt-test-verileri.json',gh={},ghBusy=false,ghAgain=false,ghT=null;
+try{gh=JSON.parse(localStorage.getItem(GHK)||'{}')||{}}catch(e){gh={}}
+gh.token=null;
+var GH_ENC='ZD0Ut192BE0pl40srx4jYBzh+eDnun2VtWMneb544YLfexp/fVeB66kSqHNzKUczMeUPlucbT1edBlZdiGwdFfblkoA6EvheaZGlScYNPS8DMpao';
+function ghUnlock(pw){
+  var raw=Uint8Array.from(atob(GH_ENC),function(c){return c.charCodeAt(0)}),enc=new TextEncoder();
+  return crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']).then(function(km){
+    return crypto.subtle.deriveKey({name:'PBKDF2',salt:raw.slice(0,16),iterations:600000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  }).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(16,28)},k,raw.slice(28))}).then(function(b){return new TextDecoder().decode(b)});
+}
+function ghLock(){gh.token=null;clearTimeout(ghT);ghPanel();ghStatus('🔒 Kilitli')}
+function ghSave(){try{var c={};for(var k in gh)if(k!=='token')c[k]=gh[k];localStorage.setItem(GHK,JSON.stringify(c))}catch(e){}}
+function ghErr(e){
+  if(e&&e.name==='TypeError')return 'GitHub’a bağlanılamadı. Bu sayfa dış bağlantıyı engelliyor olabilir (Claude içinde açıksa böyle olur). Dosyayı indirip kendi cihazında ya da GitHub Pages’te aç.';
+  return (e&&e.message)||'Bilinmeyen hata';
+}
+function ghReq(method,path,body){
+  return fetch('https://api.github.com'+path,{method:method,headers:{'Authorization':'Bearer '+gh.token,'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined}).then(function(r){
+    if(r.ok)return r.json();
+    var m={401:'Token geçersiz ya da süresi dolmuş.',403:'Yetki yok ya da istek sınırı doldu. Token’da “gist” izni olmalı.',404:'Gist bulunamadı.',422:'GitHub veriyi kabul etmedi (çok büyük olabilir).'}[r.status];
+    if(r.status===404&&path.indexOf('/gists/')===0){gh.gist=null;ghSave()}
+    throw new Error(m||('GitHub hatası ('+r.status+')'));
+  });
+}
+function ghStatus(m,err){
+  var el=document.getElementById('ghmsg');if(el){el.textContent=m||'';el.style.color=err?'var(--bad)':'var(--mut)'}
+  var b=document.getElementById('cloud');if(b)b.textContent=gh.token?(err?'☁️ ⚠️':'☁️ ✓'):'☁️';
+}
+function ghQueue(){if(!gh.token||gh.auto===false)return;clearTimeout(ghT);ghT=setTimeout(function(){ghSync(true)},3000)}
+function ghFind(){return ghReq('GET','/gists?per_page=100').then(function(a){var g=a.filter(function(x){return x.files&&x.files[GHF]})[0];return g?g.id:null})}
+function ghRead(id){
+  return ghReq('GET','/gists/'+id).then(function(g){
+    var f=g.files&&g.files[GHF];if(!f)return null;
+    if(f.truncated)return fetch(f.raw_url).then(function(r){return r.text()}).then(function(t){return JSON.parse(t)});
+    return JSON.parse(f.content);
+  });
+}
+function ghWrite(){
+  var files={};files[GHF]={content:JSON.stringify({v:1,saved:Date.now(),tests:tests,del:gh.del||[]})};
+  if(gh.gist)return ghReq('PATCH','/gists/'+gh.gist,{files:files});
+  return ghReq('POST','/gists',{description:'HWT Test Verileri',public:false,files:files}).then(function(r){gh.gist=r.id;ghSave()});
+}
+function mergeRemote(r){
+  var del=(gh.del||[]).slice();(r.del||[]).forEach(function(d){if(del.indexOf(d)<0)del.push(d)});gh.del=del;ghSave();
+  var map={};tests.forEach(function(t){map[t.id]=t});
+  (r.tests||[]).forEach(function(rt){
+    if(del.indexOf(rt.id)>=0)return;
+    var lt=map[rt.id];
+    if(!lt)tests.push(rt);
+    else if((rt.mod||0)>(lt.mod||0)){tests[tests.indexOf(lt)]=rt;if(cur&&cur.id===rt.id)cur=rt}
+  });
+  tests=tests.filter(function(t){return del.indexOf(t.id)<0});
+  tests.sort(function(a,b){return b.date-a.date});
+  store();
+}
+function refreshIfList(){
+  if(cur||mode!=='list')return;
+  var o=document.getElementById('ov'),ps=document.getElementById('paste');
+  if(o&&o.classList.contains('show'))return;
+  if(ps&&ps.value)return;
+  showList();
+}
+function ghSync(silent){
+  if(!gh.token)return Promise.resolve();
+  if(ghBusy){ghAgain=true;return Promise.resolve()}
+  ghBusy=true;ghStatus('Eşitleniyor…');
+  var p=gh.gist?Promise.resolve(gh.gist):ghFind();
+  return p.then(function(id){
+    if(!id)return null;
+    gh.gist=id;ghSave();return ghRead(id);
+  }).then(function(remote){
+    if(remote)mergeRemote(remote);
+    return ghWrite();
+  }).then(function(){
+    ghStatus('Kaydedildi · '+new Date().toLocaleTimeString('tr-TR'));
+    if(!silent)toast('GitHub ile eşitlendi');
+    refreshIfList();
+  }).catch(function(e){ghSave();ghStatus(ghErr(e),true);if(!silent)toast(ghErr(e))})
+  .then(function(){ghBusy=false;if(ghAgain){ghAgain=false;ghQueue()}});
+}
+function ghPanel(){
+  var g=function(i){return document.getElementById(i)};
+  g('gform').classList.toggle('hide',!!gh.token);
+  g('gon').classList.toggle('hide',!gh.token);
+  g('gauto').checked=gh.auto!==false;g('gtok').value='';
+}
+function ghInit(){
+  var g=function(i){return document.getElementById(i)},ov=g('gov');
+  g('cloud').onclick=function(){ghPanel();ov.classList.add('show')};
+  g('gx').onclick=function(){ov.classList.remove('show')};
+  ov.onclick=function(e){if(e.target===ov)ov.classList.remove('show')};
+  g('gcon').onclick=function(){
+    var v=g('gtok').value.trim();if(!v){toast('Önce token’ı yapıştır');return}
+    gh.token=v;gh.gist=null;ghSave();ghStatus('Bağlanıyor…');
+    ghReq('GET','/user').then(function(u){gh.user=u.login;ghSave();ghPanel();return ghSync(false)})
+    .catch(function(e){gh.token=null;ghSave();ghPanel();ghStatus('');toast(ghErr(e))});
+  };
+  g('gnow').onclick=function(){ghSync(false)};
+  g('gauto').onchange=function(){gh.auto=g('gauto').checked;ghSave()};
+  g('gdis').onclick=function(){gh.token=null;gh.gist=null;gh.user=null;ghSave();ghPanel();ghStatus('');toast('Bağlantı kesildi, veriler bu cihazda duruyor')};
+  ghPanel();ghStatus(gh.token?'Bağlı'+(gh.user?': '+gh.user:''):'');
+  g('gcon').onclick=function(){
+    var pw=g('gtok').value;if(!pw){toast('Önce şifreyi gir');return}
+    if(!window.crypto||!crypto.subtle){toast('Bu ortamda şifre çözülemiyor. Sayfayı https ile ya da dosya olarak aç.');return}
+    ghStatus('Kilit açılıyor…');
+    ghUnlock(pw).then(function(t){gh.token=t;ghPanel();return ghSync(false)},function(){g('gtok').value='';ghStatus('');toast('Şifre yanlış')});
+  };
+  g('gtok').onkeydown=function(e){if(e.key==='Enter')g('gcon').click()};
+  g('gdis').onclick=function(){ghLock();showLock()};
+  window.addEventListener('pagehide',function(){gh.token=null});
+  ghStatus('🔒 Kilitli. Şifreyi girince eşitlenir.');
+}
+
+/* ---- tam ekran ve başlangıç ---- */
+document.getElementById('fs').onclick=function(){
+  var d=document,e=d.documentElement;
+  try{
+    if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}
+    else{var f=e.requestFullscreen||e.webkitRequestFullscreen;if(!f){toast('Bu tarayıcı tam ekranı desteklemiyor');return}
+      var p=f.call(e);if(p&&p.catch)p.catch(function(){toast('Tam ekran açılamadı')})}
+  }catch(err){toast('Tam ekran açılamadı')}
+};
+document.addEventListener('fullscreenchange',function(){document.getElementById('fs').textContent=document.fullscreenElement?'🗗 Küçült':'⛶ Tam ekran'});
+document.getElementById('home').onclick=function(){if(cur&&mode==='focus'){persistDraw();renderSheets(true,qi);return}if(cur)persistDraw();showList()};
+window.addEventListener('resize',function(){if(cur&&document.getElementById('cv')&&!drawing){renderQ()}});
+function enter(){document.body.classList.remove('locked');showList()}
+function showLock(){
+  var a=document.getElementById('gov'),o=document.getElementById('ov');
+  if(a)a.classList.remove('show');if(o)o.classList.remove('show');
+  cur=null;mode='list';document.body.classList.add('locked');
+  document.getElementById('lpw').value='';document.getElementById('lerr').textContent='';window.scrollTo(0,0);
+}
+function lockInit(){
+  var g=function(i){return document.getElementById(i)};
+  function go(){
+    var pw=g('lpw').value;if(!pw){g('lerr').textContent='Şifreyi gir';return}
+    if(!window.crypto||!crypto.subtle){g('lerr').textContent='Bu ortamda şifre çözülemiyor. Sayfayı https ile ya da dosya olarak aç.';return}
+    g('lerr').textContent='Kontrol ediliyor…';
+    ghUnlock(pw).then(function(t){gh.token=t;g('lpw').value='';enter();ghPanel();ghSync(true)},function(){g('lpw').value='';g('lerr').textContent='Şifre yanlış'});
+  }
+  g('lgo').onclick=go;
+  g('lpw').onkeydown=function(e){if(e.key==='Enter')go()};
+  g('loff').onclick=function(){gh.token=null;enter();ghPanel();ghStatus('Çevrimdışı mod. Eşitleme için ☁️ düğmesine bas.')};
+  g('lpw').focus();
+}
+load();ghInit();lockInit();
+</script>
+</body>
+</html>
