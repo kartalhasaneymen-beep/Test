@@ -99,6 +99,37 @@ body.sheetmode{background:#e4e0f3}
 .fin{text-align:center;padding:4px 0 24px}
 #cloud{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:10;padding:3px 9px;font-size:12px;border-radius:16px;opacity:.5;background:var(--card)}
 #cloud:hover,#cloud:focus{opacity:1}
+select{font:inherit;padding:8px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+body:not(.testing):not(.sheetmode){background:radial-gradient(900px 500px at 8% -10%,rgba(108,76,241,.38),transparent),radial-gradient(700px 500px at 100% 8%,rgba(236,72,153,.28),transparent),radial-gradient(700px 600px at 50% 110%,rgba(56,189,248,.22),transparent),var(--bg);background-attachment:fixed}
+header,.box,.sheet,.zb{background:color-mix(in srgb,var(--card) 62%,transparent)!important;backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border-color:rgba(255,255,255,.28)}
+.box{box-shadow:0 8px 30px rgba(60,40,140,.12)}
+.day{display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.big{font-size:44px;font-weight:700;line-height:1;background:linear-gradient(135deg,#6c4cf1,#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bars{display:flex;gap:8px;align-items:flex-end;height:90px;flex:1;min-width:200px;justify-content:flex-end}
+.db{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;width:30px;font-size:10px;color:var(--mut)}
+.db i{display:block;width:100%;min-height:3px;border-radius:6px;background:linear-gradient(#6c4cf1,#ec4899)}
+.db small{font-size:10px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 12px}
+.chips button{white-space:nowrap;border-radius:20px;padding:6px 14px;font-size:13px}
+.chips .act{background:var(--ac);color:#fff;border-color:var(--ac)}
+.set{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 4px;border-bottom:1px solid var(--bd)}
+#pad{position:fixed;top:calc(57px + env(safe-area-inset-top,0px));bottom:0;right:0;width:min(340px,92vw);z-index:12;display:flex;flex-direction:column;padding:10px;background:color-mix(in srgb,var(--card) 72%,transparent);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-left:1px solid var(--bd);transform:translateX(105%);transition:transform .3s}
+#pad.open{transform:none}
+#pad .ph2{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+#pad textarea{flex:1;min-height:0;margin-top:8px;resize:none}
+@media(min-width:1000px){body.padopen .wrap:not(.full){margin-right:360px}body.padopen .wrap.full{padding-right:340px}}
+#aib{position:fixed;z-index:11;width:44px;height:44px;border-radius:50%;padding:0;font-size:20px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--card) 70%,transparent);backdrop-filter:blur(16px);box-shadow:0 6px 20px rgba(0,0,0,.2)}
+body.aiL #aib{right:auto;left:12px;bottom:calc(46px + env(safe-area-inset-bottom,0px))}
+#aip{position:fixed;z-index:13;right:12px;bottom:calc(144px + env(safe-area-inset-bottom,0px));width:min(340px,calc(100vw - 24px));height:min(440px,60vh);display:none;flex-direction:column;border-radius:22px;overflow:hidden;background:color-mix(in srgb,var(--card) 78%,transparent);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border:1px solid var(--bd);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+body.aiL #aip{right:auto;left:12px;bottom:calc(98px + env(safe-area-inset-bottom,0px))}
+#aip.show{display:flex}
+#aip .hd2{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-weight:600;border-bottom:1px solid var(--bd)}
+#aip .hd2 button{padding:2px 9px;border-radius:10px}
+#aim{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+.am{max-width:90%;padding:8px 12px;border-radius:14px;white-space:pre-wrap;font-size:14px;line-height:1.45}
+.am.u{align-self:flex-end;background:var(--ac);color:#fff}.am.a{background:var(--bg)}
+#aif{display:flex;gap:6px;padding:8px;border-top:1px solid var(--bd)}
+body.locked #aib,body.locked #aip,body.locked #pad{display:none}
 #lock{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:linear-gradient(135deg,#4b2fd0,#a43ad6);padding:20px}
 body.locked #lock{display:flex}
 body.locked header,body.locked #app,body.locked #gov{display:none}
@@ -115,12 +146,17 @@ input[type=password]{width:100%;padding:10px;border-radius:12px;border:1px solid
 <header>
   <button id="home" class="hide">← Liste</button>
   <h1 id="ttl">📚 HWT Test Sayfası</h1>
+  <button id="padb" title="Not defteri">📝</button><button id="setb" title="Ayarlar">⚙️</button>
   <button id="cloud" title="GitHub ile kaydet">☁️</button>
   <button id="fs" title="Tam ekran">⛶ Tam ekran</button>
 </header>
 <div class="wrap" id="app"></div>
 <div id="gov" class="ov"><div class="sheet"><button id="gx" class="xs">✕</button><h3 style="margin-top:0">☁️ GitHub ile kaydet</h3><div class="st">Testlerin, işaretlerin ve çizimlerin GitHub’da gizli bir Gist’e kaydedilir. Token bu dosyada AES-256 ile şifreli durur, şifreni girince sadece sayfa açıkken hafızada kalır.</div><div id="gform" style="margin-top:12px"><input type="password" id="gtok" placeholder="Şifreni gir" autocomplete="off"><div class="row"><button class="pri" id="gcon">🔓 Kilidi aç ve kaydet</button></div><details style="margin-top:10px"><summary>Bu nasıl çalışır?</summary><div class="st">Token şifreyle kilitli saklanır. Şifreyi girince sadece sayfa açıkken hafızada durur; sayfayı kapatınca ya da “Kilitle”ye basınca yine şifreli kalır. Token hiçbir yere düz metin olarak kaydedilmez.</div></details></div><div id="gon" class="hide" style="margin-top:12px"><div class="st" id="ghmsg"></div><div class="row"><button class="pri" id="gnow">Şimdi eşitle</button><button class="dng" id="gdis">🔒 Kilitle</button></div><label class="st" style="display:block;margin-top:10px"><input type="checkbox" id="gauto"> Her değişiklikte otomatik kaydet</label></div></div></div>
 <div id="toast"></div>
+<div id="sov" class="ov"><div class="sheet"><button id="sx" class="xs">✕</button><h3 style="margin-top:0">⚙️ Ayarlar</h3><label class="set"><span>🤖 Yapay zekâ menüsü</span><input type="checkbox" id="s_ai"></label><label class="set"><span>Menü konumu</span><select id="s_side"><option value="right">Sağ alt</option><option value="left">Sol alt</option></select></label><label class="set"><span>💡 Sorularda “Soruyu anlat” düğmesi</span><input type="checkbox" id="s_exp"></label></div></div>
+<aside id="pad"><div class="ph2"><span>📝 Not defteri</span><button id="padx">✕</button></div><textarea id="padt" placeholder="Buraya klavye ile yaz, kendiliğinden kaydedilir..."></textarea></aside>
+<button id="aib" title="Pryva yapay zekâ">🤖</button>
+<div id="aip"><div class="hd2"><span>🤖 Pryva</span><span><button id="aic" title="Temizle">↺</button> <button id="aix">✕</button></span></div><div id="aim"><div class="am a">Merhaba! Anlamadığın soruyu bana sorabilirsin ya da sorunun yanındaki 💡’ya bas.</div></div><div id="aif"><input type="text" id="aiq" placeholder="Pryva’ya sor…"><button class="pri" id="ais">↑</button></div></div>
 
 <script>
 var KEY='hwt_tests_v1', tests=[], cur=null, qi=0, pen={on:false,color:'#e0443e',size:4,erase:false}, armed={};
@@ -210,13 +246,14 @@ function showList(){
   '<div class="drop" id="drop">.hwt dosyasını buraya sürükle ya da<br><br><button class="pri" id="pick">Dosya seç</button><input type="file" id="file" accept=".hwt,.txt,.json,text/plain" class="hide"></div>'+
   '<div class="row"><b style="font-size:14px">veya içeriği yapıştır:</b></div>'+
   '<textarea id="paste" placeholder="Soru: Türkiye’nin başkenti neresidir?&#10;A) İstanbul&#10;B) Ankara&#10;C) İzmir&#10;Cevap: B"></textarea>'+
-  '<div class="row"><button class="pri" id="add">Testi ekle</button></div>'+
+  '<div class="row"><select id="nsub">'+SUBJ.map(function(s){return '<option>'+s+'</option>'}).join('')+'</select><input type="text" id="ntop" placeholder="Konu (isteğe bağlı)" style="flex:1;min-width:120px"></div><div class="row"><button class="pri" id="add">Testi ekle</button></div>'+
   '<details style="margin-top:10px"><summary>Dosya biçimi nasıl olmalı?</summary><pre>Başlık: Genel Kültür\n\nSoru: Türkiye’nin başkenti?\nA) İstanbul\nB) Ankara\nC) İzmir\nCevap: B\n\nSoru: 2 + 2 kaç eder?\nCevap: 4\n\nSoru: Grafikte kaç çubuk var?\nŞekil: &lt;svg viewBox=&quot;0 0 60 30&quot;&gt;&lt;rect x=&quot;5&quot; y=&quot;10&quot; width=&quot;10&quot; height=&quot;20&quot;/&gt;&lt;rect x=&quot;25&quot; y=&quot;5&quot; width=&quot;10&quot; height=&quot;25&quot;/&gt;&lt;/svg&gt;\nA) 1\nB) 2\nCevap: B</pre><div class="st">Şıksız sorularda cevabı yazarak çözersin. Grafik, şekil için “Şekil:” satırına &lt;svg&gt; kodu yaz, birden çok satır olabilir. JSON’da “svg” alanı kullanılır.</div></details></div>';
-  var h='<div class="hero"><h2>Testlerim</h2><div class="st">'+tests.length+' test</div></div>';
+  var h=dailyHTML()+'<div class="hero"><h2>Testlerim</h2><div class="st">'+tests.length+' test</div></div>'+chips();
   if(!tests.length)h+='<div class="box st">Henüz test yok. Sağ alttaki + düğmesiyle bir .hwt ekle.</div>';
   tests.forEach(function(t){
+    if(F.d&&(t.subj||'Diğer')!==F.d)return;
     var s=stats(t);
-    h+='<div class="box t"><h3>'+esc(t.name)+'</h3><div class="st">'+new Date(t.date).toLocaleString('tr-TR')+' · '+s.n+' soru</div>'+
+    h+='<div class="box t"><h3>'+esc(t.name)+'</h3><div class="st">'+new Date(t.date).toLocaleString('tr-TR')+' · '+s.n+' soru</div>'+subjCtl(t)+
     '<div class="bar"><i style="width:'+s.pct+'%"></i></div>'+
     '<div class="st">Yapılan: <b>%'+s.pct+'</b> ('+s.ans+'/'+s.n+') · <b class="g">Doğru: '+s.ok+'</b> · <b class="r">Yanlış: '+s.bad+'</b>'+(s.ans?' · Başarı: %'+s.succ:'')+'</div>'+
     '<div class="row" style="margin:0"><button class="pri" data-o="'+t.id+'">'+(s.ans?'Devam et':'Başla')+'</button><button data-r="'+t.id+'">↺ Sıfırla</button><button class="dng" data-d="'+t.id+'">🗑 Sil</button></div></div>';
@@ -233,6 +270,9 @@ function showList(){
   d.ondragleave=function(){d.classList.remove('on')};
   d.ondrop=function(e){e.preventDefault();d.classList.remove('on');readFile(e.dataTransfer.files[0])};
   document.getElementById('add').onclick=function(){addTest(document.getElementById('paste').value,'Yapıştırılan test')};
+  a.querySelectorAll('[data-f]').forEach(function(b){b.onclick=function(){F.d=b.dataset.f;showList()}});
+  a.querySelectorAll('.sj').forEach(function(el){el.onchange=function(){var t=find(el.dataset.id);t.subj=el.value;save();showList()}});
+  a.querySelectorAll('.tp').forEach(function(el){el.onchange=function(){var t=find(el.dataset.id);t.topic=el.value;save()}});
   a.querySelectorAll('[data-o]').forEach(function(b){b.onclick=function(){openTest(b.dataset.o)}});
   a.querySelectorAll('[data-r]').forEach(function(b){b.onclick=function(){
     if(!confirmTap('r'+b.dataset.r,b,'Emin misin?'))return;
@@ -254,7 +294,7 @@ function readFile(file){
 function addTest(text,name){
   var p=parseHWT(text||'',name);
   if(!p.qs.length){toast('Soru bulunamadı. Biçimi kontrol et.');return}
-  tests.unshift({id:'t'+Date.now(),name:p.title,date:Date.now(),mod:Date.now(),qs:p.qs,ans:{},draw:{}});
+  tests.unshift({id:'t'+Date.now(),name:p.title,date:Date.now(),mod:Date.now(),subj:(document.getElementById('nsub')||{}).value||'Diğer',topic:(document.getElementById('ntop')||{}).value||'',qs:p.qs,ans:{},draw:{}});
   if(save()){toast(p.qs.length+' soru eklendi');showList()}else tests.shift();
 }
 
@@ -275,7 +315,7 @@ function renderQ(){
     '<button id="erab" class="'+(pen.on&&pen.erase?'act':'')+'">🧽 Silgi</button>'+
     '<input type="color" id="pc" value="'+pen.color+'" title="Renk">'+
     '<input type="range" id="ps" min="1" max="20" value="'+pen.size+'" style="width:90px">'+
-    '<button id="pclr">Çizimi temizle</button></div>';
+    '<button id="pclr">Çizimi temizle</button>'+(S.exp&&S.ai?'<button id="pex">💡 Soruyu anlat</button>':'')+'</div>';
   h+='<div class="page" id="page"><div class="qn">Soru '+(qi+1)+' / '+n+'</div><p class="q">'+esc(q.q)+'</p>'+(q.svg?(function(){var sv=cleanSVG(q.svg);return sv?'<div class="fig">'+sv+'</div>':''})():'');
   if(q.o.length){
     q.o.forEach(function(o,k){
@@ -305,6 +345,7 @@ function renderQ(){
   document.getElementById('erab').onclick=function(){var was=document.getElementById('erab').classList.contains('act');pen.erase=true;pen.on=!was;setPen()};
   document.getElementById('pc').oninput=function(e){pen.color=e.target.value;pen.erase=false;pen.on=true;setPen()};
   document.getElementById('ps').oninput=function(e){pen.size=+e.target.value};
+  var pe=document.getElementById('pex');if(pe)pe.onclick=function(){explain(qi)};
   document.getElementById('pclr').onclick=function(){var c=document.getElementById('cv');c.getContext('2d').clearRect(0,0,c.width,c.height);delete cur.draw[qi];save()};
   setupCanvas();
 }
@@ -318,7 +359,7 @@ function answer(v){
   if(cur.ans[qi])return;
   if(q.o.length)ok=(v===q.a);
   else{v=String(v).trim();if(!v){toast('Önce bir cevap yaz');return}ok=norm(v)===norm(q.a)}
-  cur.ans[qi]={v:v,ok:ok};save();
+  cur.ans[qi]={v:v,ok:ok};dayLog(ok);save();
   var c=document.getElementById('cv');if(c)persistDraw();
   rerender();
 }
@@ -334,7 +375,7 @@ function fitZoom(){return Math.max(.6,Math.min(1.4,(Math.min(window.innerWidth,1
 function rerender(){if(mode==='focus')renderQ();else renderSheets(true)}
 function qBlock(i){
   var t=cur,q=t.qs[i],r=t.ans[i],h='';
-  h+=`<div class='qb' id='q${i}'><div class='qh'><span class='num'>${i+1}</span><p class='qt'>${esc(q.q)}</p><button class='mag' data-z='${i}' title='Bu soruyu büyüt'>🔍</button></div>`;
+  h+=`<div class='qb' id='q${i}'><div class='qh'><span class='num'>${i+1}</span><p class='qt'>${esc(q.q)}</p><button class='mag' data-z='${i}' title='Bu soruyu büyüt'>🔍</button>${S.exp&&S.ai?`<button class='mag' data-ex='${i}' title='Soruyu anlat'>💡</button>`:''}</div>`;
   if(q.svg){var sv=cleanSVG(q.svg);if(sv)h+=`<div class='fig'>${sv}</div>`}
   if(q.o.length){
     q.o.forEach(function(o,k){
@@ -374,7 +415,8 @@ function renderSheets(keep,go){
   A.querySelectorAll('.stin').forEach(function(el){var r=t.ans[el.dataset.i];if(r)el.value=r.v;el.onkeydown=function(e){if(e.key==='Enter'&&!el.disabled){qi=+el.dataset.i;answer(el.value)}}});
   A.querySelectorAll('.so').forEach(function(b){b.onclick=function(){qi=+b.dataset.i;answer(+b.dataset.k)}});
   A.querySelectorAll('.sc').forEach(function(b){b.onclick=function(){qi=+b.dataset.i;answer(A.querySelector('.stin[data-i="'+qi+'"]').value)}});
-  A.querySelectorAll('.mag').forEach(function(b){b.onclick=function(){qi=+b.dataset.z;window.scrollTo(0,0);renderQ()}});
+  A.querySelectorAll('.mag[data-z]').forEach(function(b){b.onclick=function(){qi=+b.dataset.z;window.scrollTo(0,0);renderQ()}});
+  A.querySelectorAll('[data-ex]').forEach(function(b){b.onclick=function(){explain(+b.dataset.ex)}});
   document.getElementById('sfin').onclick=summary;
   if(go!==undefined){var el=document.getElementById('q'+go);if(el)el.scrollIntoView({block:'center'})}else if(keep)window.scrollTo(0,y);
 }
@@ -520,6 +562,69 @@ function ghInit(){
   ghStatus('🔒 Kilitli. Şifreyi girince eşitlenir.');
 }
 
+/* ---- ayarlar, günlük analiz, ders sınıflama, yapay zekâ ---- */
+var S={ai:true,side:'right',exp:true},SUBJ=['Matematik','Fen Bilgisi','Türkçe','Sosyal Bilgiler','İngilizce','Diğer'],F={d:''},AIH=[],aiBusy=false,DK='hwt_daily_v1',D={};
+try{Object.assign(S,JSON.parse(localStorage.getItem('hwt_set')||'{}'))}catch(e){}
+try{D=JSON.parse(localStorage.getItem(DK)||'{}')||{}}catch(e){D={}}
+function dayKey(d){d=d||new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function dayLog(ok){var k=dayKey(),x=D[k]||(D[k]={n:0,ok:0});x.n++;if(ok)x.ok++;try{localStorage.setItem(DK,JSON.stringify(D))}catch(e){}}
+function dailyHTML(){
+  var t=D[dayKey()]||{n:0,ok:0},bars='',mx=1,days=[],i;
+  for(i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var v=D[dayKey(d)]||{n:0,ok:0};days.push([d,v]);mx=Math.max(mx,v.n)}
+  days.forEach(function(a){bars+='<div class="db"><b>'+a[1].n+'</b><i style="height:'+Math.round(a[1].n/mx*70)+'%"></i><small>'+['Pz','Pt','Sa','Ça','Pe','Cu','Ct'][a[0].getDay()]+'</small></div>'});
+  return '<div class="box day"><div><div class="st">Bugün çözülen soru</div><div class="big">'+t.n+'</div><div class="st"><b class="g">✅ '+t.ok+'</b> · <b class="r">❌ '+(t.n-t.ok)+'</b>'+(t.n?' · %'+Math.round(t.ok/t.n*100)+' başarı':'')+'</div></div><div class="bars">'+bars+'</div></div>';
+}
+function subjCtl(t){return '<div class="row" style="margin:0"><select class="sj" data-id="'+t.id+'">'+SUBJ.map(function(s){return '<option'+((t.subj||'Diğer')===s?' selected':'')+'>'+s+'</option>'}).join('')+'</select><input type="text" class="tp" data-id="'+t.id+'" placeholder="Konu (ör. Kesirler)" value="'+esc(t.topic||'')+'" style="flex:1;min-width:120px"></div>'}
+function chips(){return '<div class="chips">'+['Tümü'].concat(SUBJ).map(function(s){var v=s==='Tümü'?'':s;return '<button data-f="'+v+'" class="'+(F.d===v?'act':'')+'">'+s+'</button>'}).join('')+'</div>'}
+function aiToggle(f){var p=document.getElementById('aip');p.classList.toggle('show',f===undefined?!p.classList.contains('show'):f)}
+function aiAdd(role,t){var d=document.createElement('div');d.className='am '+role;d.textContent=t;var m=document.getElementById('aim');m.appendChild(d);m.scrollTop=m.scrollHeight;return d}
+function explain(i){
+  var q=cur.qs[i],o=q.o.map(function(x,k){return String.fromCharCode(65+k)+') '+x}).join('\n');
+  askAI('Bu soruyu anlamadım. Ne istendiğini sade ve kısa anlat, nasıl düşünmem gerektiğini söyle ama doğru cevabı doğrudan verme.\n\nSoru: '+q.q+(o?'\n'+o:''),'💡 Soru '+(i+1)+' anlatılsın');
+}
+function askAI(text,shown){
+  if(aiBusy)return;aiToggle(true);aiBusy=true;aiAdd('u',shown||text);var out=aiAdd('a','…'),full='',tok='';
+  AIH.push({role:'user',content:text});
+  try{tok=localStorage.getItem('fixing_id_token')||''}catch(e){}
+  var body=JSON.stringify({model:'pryva.gen1.1 Lite'+(tok?'':'.mode.1'),stream:true,messages:[{role:'system',content:'Sen Pryva’sın, Fixing’in yapay zekâ asistanısın. Öğrencilere test sorularını sade, kısa ve Türkçe anlatırsın. Kullanıcı istemedikçe doğru cevabı doğrudan söyleme. Hesapları dikkatli ve adım adım yap.'}].concat(AIH.slice(-8))});
+  var urls=['https://api.pryva.fixing.tr','https://xn--ap-ipa.pryva.fixing.tr'];
+  (function tryU(i){
+    return fetch(urls[i],{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(tok||'projective')},body:body}).then(function(r){
+      if(!r.ok)throw new Error('Sunucu hatası ('+r.status+')');
+      var rd=r.body.getReader(),dec=new TextDecoder(),buf='';
+      function pump(){return rd.read().then(function(x){
+        if(x.done)return;
+        buf+=dec.decode(x.value,{stream:true});var ls=buf.split('\n');buf=ls.pop();
+        ls.forEach(function(l){l=l.trim();if(l.indexOf('data:')!==0||l.indexOf('[DONE]')>=0)return;try{full+=JSON.parse(l.slice(5)).choices[0].delta.content||''}catch(e){}});
+        out.textContent=full.replace(/<think>[\s\S]*?(<\/think>|$)/g,'').trim()||'…';
+        var m=document.getElementById('aim');m.scrollTop=m.scrollHeight;return pump();
+      })}
+      return pump().then(function(){AIH.push({role:'assistant',content:out.textContent})});
+    }).catch(function(e){
+      if(e.name==='TypeError'&&i<urls.length-1)return tryU(i+1);
+      out.textContent=e.name==='TypeError'?'Pryva’ya bağlanılamadı. Bu sayfa dış bağlantıyı engelliyor olabilir (Claude içinde açıksa böyle olur). Dosyayı indirip kendi cihazında aç.':e.message;
+      AIH.pop();
+    });
+  })(0).then(function(){aiBusy=false});
+}
+function extraInit(){
+  var g=function(i){return document.getElementById(i)};
+  function apply(){document.body.classList.toggle('aiL',S.side==='left');g('aib').style.display=S.ai?'':'none';if(!S.ai)g('aip').classList.remove('show');try{localStorage.setItem('hwt_set',JSON.stringify(S))}catch(e){}}
+  g('s_ai').checked=S.ai;g('s_exp').checked=S.exp;g('s_side').value=S.side;
+  g('setb').onclick=function(){g('sov').classList.add('show')};g('sx').onclick=function(){g('sov').classList.remove('show')};
+  g('sov').onclick=function(e){if(e.target===g('sov'))g('sov').classList.remove('show')};
+  g('s_ai').onchange=function(){S.ai=this.checked;apply()};g('s_exp').onchange=function(){S.exp=this.checked;apply()};g('s_side').onchange=function(){S.side=this.value;apply()};
+  apply();
+  var pd=g('pad'),pt=g('padt');try{pt.value=localStorage.getItem('hwt_pad')||''}catch(e){}
+  pt.oninput=function(){try{localStorage.setItem('hwt_pad',pt.value)}catch(e){}};
+  g('padb').onclick=function(){var o=pd.classList.toggle('open');document.body.classList.toggle('padopen',o);if(o)pt.focus()};
+  g('padx').onclick=g('padb').onclick;
+  g('aib').onclick=function(){aiToggle()};g('aix').onclick=function(){aiToggle(false)};
+  g('aic').onclick=function(){AIH=[];g('aim').innerHTML=''};
+  function send(){var v=g('aiq').value.trim();if(v){g('aiq').value='';askAI(v)}}
+  g('ais').onclick=send;g('aiq').onkeydown=function(e){if(e.key==='Enter')send()};
+}
+
 /* ---- tam ekran ve başlangıç ---- */
 document.getElementById('fs').onclick=function(){
   var d=document,e=d.documentElement;
@@ -552,7 +657,7 @@ function lockInit(){
   g('loff').onclick=function(){gh.token=null;enter();ghPanel();ghStatus('Çevrimdışı mod. Eşitleme için ☁️ düğmesine bas.')};
   g('lpw').focus();
 }
-load();ghInit();lockInit();
+load();ghInit();lockInit();extraInit();
 </script>
 </body>
 </html>
